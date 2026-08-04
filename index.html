@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>泰博科技 修繕管理登錄系統</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --primary: #2563eb;
+      --secondary: #0f766e;
+      --surface: rgba(255,255,255,0.96);
+      --line: #dbe5f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #0f766e;
+      --error: #dc2626;
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft JhengHei", "PingFang TC", Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, #eef4ff 0%, #f8fbff 42%, #effcf7 100%);
+    }
+    .container {
+      min-height: 100vh;
+      padding: 0;
+    }
+    .shell {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--surface);
+      border: none;
+      border-radius: 0;
+      overflow: hidden;
+      box-shadow: none;
+    }
+    .hero {
+      padding: 30px 34px 24px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 4vw, 2.6rem);
+    }
+    .hero p {
+      margin: 0;
+      line-height: 1.7;
+      opacity: 0.95;
+    }
+    .hero-meta-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .hero-spacer {
+      flex: 1;
+    }
+    .hero-nav-link {
+      color: #fff;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .panel {
+      padding: 30px 34px 34px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.3rem;
+    }
+    .hint {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+    .status-field {
+      margin-bottom: -4px;
+    }
+    .content-field {
+      margin-top: -2px;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .field-row-three {
+      grid-template-columns: 1.15fr 1fr 1fr;
+      align-items: end;
+    }
+    .query-end-date {
+      display: none;
+    }
+    .readonly-row {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .query-pagination {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+    .query-pagination.is-hidden {
+      display: none;
+    }
+    .query-pagination button {
+      padding: 8px 16px;
+      font-size: 0.95rem;
+    }
+    .query-page-info {
+      color: var(--muted);
+      font-weight: 700;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 800;
+      color: #334155;
+    }
+    input, select, textarea {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      padding: 14px 15px 14px 24px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37,99,235,0.12);
+      transform: translateY(-1px);
+    }
+    textarea {
+      min-height: 112px;
+      height: 112px;
+      max-height: 112px;
+      resize: none;
+      overflow: hidden;
+    }
+    #remark {
+      min-height: 54px;
+      height: 54px;
+      max-height: 54px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 22px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+    }
+    .primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+    .secondary {
+      color: #1e293b;
+      background: #e2e8f0;
+    }
+    .status {
+      min-height: 24px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .info-box {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #f8fbff;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.94rem;
+    }
+    @media (max-width: 680px) {
+      .panel, .hero { padding-left: 20px; padding-right: 20px; }
+      .field-row { grid-template-columns: 1fr; }
+      .field-row-three { grid-template-columns: 1fr; }
+      .readonly-row { grid-template-columns: 1fr; }
+      .hero-meta-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="shell">
+      <header class="hero">
+        <h1>泰博科技 修繕管理登錄系統</h1>
+        <div class="hero-meta-row">
+          <p>提供現場人員快速填寫修繕需求。送出後資料會直接寫入後台資料庫。</p>
+          <a class="hero-nav-link" href="/admin">前往後台管理頁</a>
+        </div>
+      </header>
+
+      <section class="panel">
+        <h2>填寫修繕登錄資料</h2>
+        <p class="hint">請填入登錄部門、姓名、登錄日期、修繕內容。送出成功後表單會自動清空，方便下一筆登錄。</p>
+
+        <form id="repairForm" class="grid" autocomplete="off">
+          <div class="field-row field-row-three">
+            <div>
+              <label for="repairDate">登錄日期</label>
+              <input id="repairDate" type="date" required>
+            </div>
+            <div class="query-end-date">
+              <label for="repairDateEnd">查詢迄日</label>
+              <input id="repairDateEnd" type="date">
+            </div>
+            <div>
+              <label for="department">登錄部門</label>
+              <input id="department" name="repair_department" type="text" maxlength="30" placeholder="請輸入部門" autocomplete="new-password" required>
+            </div>
+            <div>
+              <label for="name">登錄姓名</label>
+              <input id="name" name="repair_name" type="text" maxlength="30" placeholder="請輸入姓名" autocomplete="new-password" required>
+            </div>
+          </div>
+
+          <div class="content-field">
+            <label for="content">修繕內容</label>
+            <textarea id="content" rows="4" maxlength="500" placeholder="例如：三樓會議室冷氣不冷，需要安排檢修。" autocomplete="off" required></textarea>
+          </div>
+          <div class="readonly-row">
+            <div class="status-field">
+              <label for="statusSelect">維修狀態</label>
+              <select id="statusSelect" disabled>
+                <option value="待處理" selected>待處理</option>
+              </select>
+            </div>
+            <div>
+              <label for="remark">備註</label>
+              <textarea id="remark" rows="2" placeholder="由後台填寫" readonly></textarea>
+            </div>
+          </div>
+          <div id="queryResultHint" class="status" aria-live="polite"></div>
+          <div class="actions">
+            <button class="primary" type="submit">送出登錄</button>
+            <button class="secondary" type="reset">清除欄位</button>
+            <button class="secondary" type="button" id="queryStatusButton">查詢</button>
+            <div id="queryPagination" class="query-pagination is-hidden">
+              <button class="secondary" type="button" id="queryPrevButton">上一筆</button>
+              <span id="queryPageInfo" class="query-page-info">第 1 / 1 筆</span>
+              <button class="secondary" type="button" id="queryNextButton">下一筆</button>
+            </div>
+          </div>
+          <div id="statusMessage" class="status" aria-live="polite"></div>
+        </form>
+
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('repairForm');
+    const departmentInput = document.getElementById('department');
+    const nameInput = document.getElementById('name');
+    const repairDateInput = document.getElementById('repairDate');
+    const repairDateEndInput = document.getElementById('repairDateEnd');
+    const contentInput = document.getElementById('content');
+    const statusInput = document.getElementById('statusSelect');
+    const remarkInput = document.getElementById('remark');
+    const statusMessage = document.getElementById('statusMessage');
+    const queryResultHint = document.getElementById('queryResultHint');
+    const queryStatusButton = document.getElementById('queryStatusButton');
+    const queryPagination = document.getElementById('queryPagination');
+    const queryPrevButton = document.getElementById('queryPrevButton');
+    const queryNextButton = document.getElementById('queryNextButton');
+    const queryPageInfo = document.getElementById('queryPageInfo');
+    const API_BASE = `${window.location.origin}/api/records`;
+    const defaultRepairDate = new Date().toISOString().slice(0, 10);
+    let currentQueryPage = 1;
+    let currentQueryTotalPages = 0;
+    let activeQueryFilters = null;
+    let repairDateTouched = false;
+    let repairDateEndTouched = false;
+
+    repairDateInput.value = defaultRepairDate;
+
+    function setMessage(message, tone = 'success') {
+      const colors = {
+        success: '#0f766e',
+        error: '#dc2626',
+        info: '#475569'
+      };
+      statusMessage.textContent = message;
+      statusMessage.style.color = colors[tone] || colors.info;
+    }
+
+    function updateReadonlyFields(status = '待處理', remark = '') {
+      statusInput.innerHTML = `<option value="${status}" selected>${status}</option>`;
+      remarkInput.value = remark;
+    }
+
+    function setQueryResultHint(text = '') {
+      queryResultHint.textContent = text;
+    }
+
+    function fillFormFieldsFromRecord(record) {
+      repairDateInput.value = record.repairDate || defaultRepairDate;
+      repairDateTouched = Boolean(record.repairDate) && record.repairDate !== defaultRepairDate;
+      repairDateEndInput.value = '';
+      repairDateEndTouched = false;
+      departmentInput.value = record.department || '';
+      nameInput.value = record.name || '';
+      contentInput.value = record.content || '';
+      updateReadonlyFields(record.status || '待處理', record.remark || '');
+    }
+
+    function updateQueryPagination(page, totalPages, totalItems) {
+      currentQueryPage = page;
+      currentQueryTotalPages = totalPages;
+      queryPagination.classList.remove('is-hidden');
+      queryPrevButton.disabled = page <= 1;
+      queryNextButton.disabled = page >= totalPages;
+      queryPageInfo.textContent = `第 ${page} / ${totalPages} 筆`;
+      setQueryResultHint(`目前顯示第 ${page} 筆，共 ${totalItems} 筆符合資料。`);
+    }
+
+    function limitContentToThreeLines() {
+      const lines = contentInput.value.split('\n');
+      if (lines.length > 3) {
+        contentInput.value = lines.slice(0, 3).join('\n');
+      }
+    }
+
+    contentInput.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      const lineCount = contentInput.value.split('\n').length;
+      if (lineCount >= 3) {
+        event.preventDefault();
+      }
+    });
+
+    contentInput.addEventListener('input', limitContentToThreeLines);
+    repairDateInput.addEventListener('input', () => {
+      repairDateTouched = repairDateInput.value !== defaultRepairDate;
+    });
+    repairDateEndInput.addEventListener('input', () => {
+      repairDateEndTouched = Boolean(repairDateEndInput.value);
+    });
+
+    async function createRecord(payload) {
+      const response = await fetch(API_BASE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || '送出失敗');
+      return data;
+    }
+
+    async function queryRecord(page = 1, filters = null) {
+      const source = filters || {
+        repairDate: repairDateInput.value,
+        repairDateEnd: repairDateEndInput.value,
+        department: departmentInput.value.trim(),
+        name: nameInput.value.trim(),
+        useRepairDate: Boolean(repairDateInput.value) && (repairDateTouched || (!departmentInput.value.trim() && !nameInput.value.trim() && !repairDateEndInput.value))
+      };
+      const params = new URLSearchParams({
+        page: String(page)
+      });
+      if (source.useRepairDate && source.repairDate) params.set('repairDate', source.repairDate);
+      if (source.repairDateEnd) params.set('repairDateEnd', source.repairDateEnd);
+      if (source.department) params.set('department', source.department);
+      if (source.name) params.set('name', source.name);
+      const response = await fetch(`${API_BASE}/query?${params.toString()}`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || '查詢失敗');
+      return data;
+    }
+
+    async function runQuery(page = 1, filters = null) {
+      if (!repairDateInput.value && !repairDateEndInput.value && !departmentInput.value.trim() && !nameInput.value.trim()) {
+        setMessage('請至少輸入日期範圍、登錄部門、登錄姓名其中一項，再查詢維修狀態與備註。', 'error');
+        return;
+      }
+      try {
+        const activeFilters = filters || {
+          repairDate: repairDateInput.value,
+          repairDateEnd: repairDateEndInput.value,
+          department: departmentInput.value.trim(),
+          name: nameInput.value.trim(),
+          useRepairDate: Boolean(repairDateInput.value) && (repairDateTouched || (!departmentInput.value.trim() && !nameInput.value.trim() && !repairDateEndInput.value))
+        };
+        activeQueryFilters = activeFilters;
+        const result = await queryRecord(page, activeFilters);
+        if (!result.records.length) {
+          activeQueryFilters = null;
+          queryPagination.classList.add('is-hidden');
+          setQueryResultHint('');
+          updateReadonlyFields('待處理', '');
+          setMessage('查無符合的修繕紀錄。', 'info');
+          return;
+        }
+        const record = result.records[0];
+        fillFormFieldsFromRecord(record);
+        updateQueryPagination(result.page, result.totalPages, result.total);
+        setMessage(`已查到 ${result.total} 筆符合資料，可查看上方欄位。`, 'success');
+      } catch (error) {
+        setMessage(error.message, 'error');
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = {
+        department: departmentInput.value.trim(),
+        name: nameInput.value.trim(),
+        repairDate: repairDateInput.value,
+        content: contentInput.value.trim()
+      };
+
+      if (!payload.department || !payload.name || !payload.repairDate || !payload.content) {
+        setMessage('請完整填寫所有欄位。', 'error');
+        return;
+      }
+
+      try {
+        const result = await createRecord(payload);
+        departmentInput.value = '';
+        nameInput.value = '';
+        repairDateInput.value = defaultRepairDate;
+        repairDateTouched = false;
+        repairDateEndInput.value = '';
+        repairDateEndTouched = false;
+        contentInput.value = '';
+        activeQueryFilters = null;
+        queryPagination.classList.add('is-hidden');
+        setQueryResultHint('');
+        updateReadonlyFields('待處理', '');
+        setMessage(result.message || '修繕登錄已成功送出。', 'success');
+      } catch (error) {
+        setMessage(error.message, 'error');
+      }
+    });
+
+    queryStatusButton.addEventListener('click', () => runQuery(1));
+    queryPrevButton.addEventListener('click', () => {
+      if (currentQueryPage > 1) runQuery(currentQueryPage - 1, activeQueryFilters);
+    });
+    queryNextButton.addEventListener('click', () => {
+      if (currentQueryPage < currentQueryTotalPages) runQuery(currentQueryPage + 1, activeQueryFilters);
+    });
+
+    form.addEventListener('reset', () => {
+      window.setTimeout(() => {
+        repairDateInput.value = defaultRepairDate;
+        repairDateTouched = false;
+        repairDateEndInput.value = '';
+        repairDateEndTouched = false;
+        activeQueryFilters = null;
+        queryPagination.classList.add('is-hidden');
+        setQueryResultHint('');
+        updateReadonlyFields('待處理', '');
+        setMessage('欄位已清除，可重新填寫。', 'info');
+      }, 0);
+    });
+  </script>
+</body>
+</html>

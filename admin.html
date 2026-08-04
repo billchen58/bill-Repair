@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>泰博科技 修繕管理後台系統</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --primary: #2563eb;
+      --primary-deep: #0f766e;
+      --surface: rgba(255,255,255,0.96);
+      --line: #d9e5f4;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #0f766e;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft JhengHei", "PingFang TC", Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, #edf4ff 0%, #f8fbff 40%, #f0fdf4 100%);
+    }
+    .container { min-height: 100vh; }
+    .shell {
+      width: 100%;
+      min-height: 100vh;
+      background: rgba(255,255,255,0.96);
+    }
+    .hero {
+      padding: 28px 36px 22px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-deep));
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(2rem, 3vw, 2.7rem); }
+    .hero p { margin: 0; line-height: 1.65; opacity: .95; max-width: 760px; }
+    .hero-meta {
+      display: grid;
+      gap: 8px;
+      text-align: right;
+      font-size: .95rem;
+      justify-items: end;
+    }
+    .panel { padding: 28px 32px 32px; }
+    h2 { margin: 0 0 18px; font-size: 1.25rem; }
+    .hint {
+      margin: -6px 0 18px;
+      color: var(--muted);
+      font-size: .94rem;
+      line-height: 1.6;
+    }
+    .toolbar, .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    button, .link-button {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-size: .98rem;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    button:hover, .link-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(15,23,42,.12);
+    }
+    .primary { background: linear-gradient(135deg, var(--primary), var(--primary-deep)); color: #fff; }
+    .secondary { background: #e2e8f0; color: #1e293b; }
+    .ghost { background: #fff; border: 1px solid var(--line); color: #0f172a; }
+    .danger { background: #fee2e2; color: #991b1b; }
+    .warning { background: #ffedd5; color: #9a3412; }
+    .status-text { min-height: 24px; font-weight: 700; font-size: .95rem; }
+    .dashboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 0;
+    }
+    .stats-pagination-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin: 0 0 18px;
+      flex-wrap: wrap;
+    }
+    .stat {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 5px 8px;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 1ch;
+      width: fit-content;
+    }
+    .stat span { display: inline-block; font-size: .95rem; color: var(--muted); margin-bottom: 0; font-weight: 700; }
+    .stat strong { font-size: 1.1rem; line-height: 1; display: inline-block; width: 4ch; text-align: right; }
+    .control-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 18px;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+    .section-title-group {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 14px;
+      flex: 1;
+    }
+    .section-inline-note {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      margin-left: 0;
+    }
+    .search-wrap {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      width: min(500px, 100%);
+      margin-left: auto;
+      justify-content: flex-end;
+    }
+    .search-wrap input {
+      max-width: 220px;
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      padding: 7px 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    .search-wrap button {
+      padding: 7px 14px;
+      font-size: 0.95rem;
+    }
+    .record-list { display: grid; gap: 14px; }
+    .pagination-controls {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      margin-top: 0;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 700;
+    }
+    .pagination-controls button {
+      padding: 5px 10px;
+      font-size: .82rem;
+    }
+    .record {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      background: #fff;
+      box-shadow: 0 10px 24px rgba(148,163,184,.1);
+    }
+    .record-top, .record-meta, .record-actions, .record-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .record-toolbar {
+      margin-left: auto;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .record-toolbar button {
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      min-width: 72px;
+    }
+    .record-top { margin-bottom: 12px; }
+    .record-meta { justify-content: flex-start; margin: 10px 0 12px; color: var(--muted); font-size: .92rem; gap: 12ch; }
+    .record-meta-fixed {
+      display: grid;
+      grid-template-columns: 22ch 20ch 18ch 24ch;
+      gap: 12px;
+      align-items: center;
+      justify-content: initial;
+      width: auto;
+      margin: 0;
+    }
+    .record-meta-fixed > span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+    .record-name-inline { font-weight: 800; color: var(--text); }
+    .record-meta-label { font-weight: 800; color: #1e3a5f; }
+    .record-meta-value { color: #0f172a; font-weight: 700; }
+    .record-content {
+      margin: 0;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 8px;
+      align-items: start;
+      line-height: 1.72;
+      color: #334155;
+    }
+    .record-content-value {
+      white-space: pre-wrap;
+    }
+    .record-footer {
+      margin-top: 10px;
+      align-items: flex-start;
+    }
+    .record-footer .record-content {
+      margin: 0;
+      flex: 1;
+    }
+    .inline-edit-row {
+      display: grid;
+      gap: 14px;
+      flex: 1;
+    }
+    .inline-edit-row .record-content {
+      min-width: 320px;
+    }
+    .inline-edit-row .record-meta {
+      margin: 0;
+      white-space: normal;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: .84rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .status-待處理 { background: #fee2e2; color: #991b1b; }
+    .status-處理中 { background: #ffedd5; color: #9a3412; }
+    .status-完成 { background: #dcfce7; color: #166534; }
+    .inline-status-select {
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      font-size: .95rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+    .status-editor-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      min-width: max-content;
+    }
+    .inline-status-toggle {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: .84rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .empty {
+      border: 1px dashed #bfd2e7;
+      border-radius: 18px;
+      padding: 34px 20px;
+      background: rgba(255,255,255,.85);
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .footer-note { margin-top: 16px; font-size: .9rem; color: var(--muted); line-height: 1.6; }
+    .muted { color: var(--muted); }
+    @media (max-width: 760px) {
+      .hero, .panel { padding-left: 20px; padding-right: 20px; }
+      .dashboard { justify-content: flex-start; }
+      .hero-meta { text-align: left; justify-items: start; }
+      .section-title-group { flex-wrap: wrap; }
+      .section-inline-note { white-space: normal; }
+      .record-meta-fixed { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 540px) {
+      .dashboard { justify-content: flex-start; }
+      .record-top, .record-actions { align-items: flex-start; }
+      .search-wrap input { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="shell">
+      <header class="hero">
+        <div>
+          <h1>泰博科技 修繕管理後台系統</h1>
+          <p>這裡提供修繕資料查詢、統計、編輯、刪除與 Excel 匯出。</p>
+        </div>
+        <div class="hero-meta">
+          <span id="currentAdminLabel">目前登入：讀取中</span>
+          <div class="toolbar">
+            <a href="/admin/accounts" id="accountPageLink" class="link-button ghost" hidden>帳號密碼管理</a>
+            <a href="/" class="link-button ghost">前往登錄前台</a>
+            <button id="logoutButton" class="danger" type="button">登出</button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="panel">
+          <div class="section-head">
+            <div class="section-title-group">
+              <h2>修繕紀錄總覽</h2>
+              <span class="section-inline-note">（每筆紀錄右側按編輯，可變更維修狀態及備註。）</span>
+            </div>
+            <div class="search-wrap">
+              <input id="searchInput" type="search" placeholder="搜尋部門、姓名、內容、狀態">
+              <button id="exportButton" class="primary" type="button">匯出 Excel</button>
+            </div>
+          </div>
+          <div id="statusMessage" class="status-text" aria-live="polite"></div>
+          <div class="stats-pagination-row">
+            <div class="dashboard">
+              <div class="stat"><span>累計登錄</span><strong id="totalCount">0</strong></div>
+              <div class="stat"><span>待處理</span><strong id="pendingCount">0</strong></div>
+              <div class="stat"><span>處理中</span><strong id="progressCount">0</strong></div>
+              <div class="stat"><span>已完成</span><strong id="doneCount">0</strong></div>
+            </div>
+            <div id="paginationControlsTop" class="pagination-controls"></div>
+          </div>
+          <div id="recordList" class="record-list"></div>
+          <div class="footer-note">修繕紀錄以一筆一筆方式往下顯示。</div>
+          <div id="paginationControlsBottom" class="pagination-controls"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const statusMessage = document.getElementById('statusMessage');
+    const searchInput = document.getElementById('searchInput');
+    const exportButton = document.getElementById('exportButton');
+    const recordList = document.getElementById('recordList');
+    const paginationControlsTop = document.getElementById('paginationControlsTop');
+    const paginationControlsBottom = document.getElementById('paginationControlsBottom');
+    const totalCount = document.getElementById('totalCount');
+    const pendingCount = document.getElementById('pendingCount');
+    const progressCount = document.getElementById('progressCount');
+    const doneCount = document.getElementById('doneCount');
+    const logoutButton = document.getElementById('logoutButton');
+    const currentAdminLabel = document.getElementById('currentAdminLabel');
+    const accountPageLink = document.getElementById('accountPageLink');
+
+    const API_BASE = `${window.location.origin}/api/records`;
+    const EXPORT_URL = `${window.location.origin}/api/export`;
+    const STATUS_OPTIONS = ['待處理', '處理中', '完成'];
+    const PAGE_SIZE = 5;
+    let records = [];
+    let currentUser = null;
+    let editingId = null;
+    let currentPage = 1;
+
+    function setMessage(message, tone = 'success') {
+      const colors = { success: '#0f766e', error: '#dc2626', info: '#475569' };
+      statusMessage.textContent = message;
+      statusMessage.style.color = colors[tone] || colors.info;
+    }
+
+    function roleLabel(role) {
+      return role === 'admin' ? '管理者' : '一般使用者';
+    }
+
+    function handleUnauthorized(response) {
+      if (response.status === 401) {
+        window.location.href = '/admin';
+        return true;
+      }
+      return false;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDate(value) {
+      if (!value) return '-';
+      const date = new Date(`${value}T00:00:00`);
+      return new Intl.DateTimeFormat('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+    }
+
+    function formatDateTime(value) {
+      if (!value) return '-';
+      const date = new Date(value);
+      return new Intl.DateTimeFormat('zh-TW', {
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+      }).format(date);
+    }
+
+    function formatContentPreview(value) {
+      const text = String(value || '');
+      const chunks = text.match(/.{1,80}/g) || [''];
+      const limited = chunks.slice(0, 3);
+      if (chunks.length > 3) {
+        limited[2] = `${limited[2]}…`;
+      }
+      return limited.join('\n');
+    }
+
+    function updateStats(list) {
+      const formatStatCount = (value) => String(value);
+      totalCount.textContent = formatStatCount(list.length);
+      pendingCount.textContent = formatStatCount(list.filter(item => item.status === '待處理').length);
+      progressCount.textContent = formatStatCount(list.filter(item => item.status === '處理中').length);
+      doneCount.textContent = formatStatCount(list.filter(item => item.status === '完成').length);
+    }
+
+    function getFilteredRecords() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      if (!keyword) return records;
+      return records.filter(record => [record.department, record.name, record.content, record.status, record.repairDate]
+        .join(' ')
+        .toLowerCase()
+        .includes(keyword));
+    }
+
+    function renderStatusEditor(record) {
+      const options = STATUS_OPTIONS.map(status => `<option value="${status}" ${record.status === status ? 'selected' : ''}>${status}</option>`).join('');
+      return `<span class="status-editor-inline"><span class="record-meta-label">維修狀態：</span><select class="inline-status-select" data-inline-status="${record.id}">${options}</select></span>`;
+    }
+
+    function renderRemarkEditor(record) {
+      return `<div class="record-content"><span class="record-meta-label">備註：</span><textarea class="inline-status-select" data-inline-remark="${record.id}" rows="2" style="min-height: 72px; resize: vertical;">${escapeHtml(record.remark || '')}</textarea></div>`;
+    }
+
+    function renderStatusBadge(record) {
+      return `<span><span class="record-meta-label">維修狀態：</span><span class="pill status-${escapeHtml(record.status)}">${escapeHtml(record.status)}</span></span>`;
+    }
+
+    function renderRemarkDisplay(record) {
+      return `<p class="record-content"><span class="record-meta-label">備註：</span><span class="record-meta-value record-content-value">${escapeHtml(record.remark || '-')}</span></p>`;
+    }
+
+    function renderPagination(totalItems) {
+      const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const html = totalItems <= PAGE_SIZE
+        ? ''
+        : `
+        <span>每頁 5 筆</span>
+        <button class="ghost" type="button" id="prevPageButton" ${currentPage === 1 ? 'disabled' : ''}>上一頁</button>
+        <span>第 ${currentPage} / ${totalPages} 頁</span>
+        <button class="ghost" type="button" id="nextPageButton" ${currentPage === totalPages ? 'disabled' : ''}>下一頁</button>
+      `;
+      paginationControlsTop.innerHTML = html;
+      paginationControlsBottom.innerHTML = html;
+    }
+
+    function renderRecords() {
+      const filtered = getFilteredRecords();
+      updateStats(records);
+      if (!filtered.length) {
+        recordList.innerHTML = `<div class="empty">目前沒有符合條件的修繕紀錄。<br>你可以新增資料、重新整理，或清空搜尋關鍵字。</div>`;
+        paginationControlsTop.innerHTML = '';
+        paginationControlsBottom.innerHTML = '';
+        return;
+      }
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const paged = filtered.slice(start, start + PAGE_SIZE);
+      recordList.innerHTML = paged.map(record => `
+        <article class="record">
+          <div class="record-top">
+            <div class="record-meta record-meta-fixed">
+              <span><span class="record-meta-label">登錄日期：</span><span class="record-meta-value">${escapeHtml(formatDate(record.repairDate))}</span></span>
+              <span><span class="record-meta-label">登錄部門：</span><span class="record-meta-value">${escapeHtml(record.department)}</span></span>
+              <span><span class="record-meta-label">登錄姓名：</span><span class="record-name-inline">${escapeHtml(record.name)}</span></span>
+              ${editingId === record.id ? renderStatusEditor(record) : renderStatusBadge(record)}
+            </div>
+          </div>
+          <p class="record-content"><span class="record-meta-label">修繕內容：</span><span class="record-meta-value record-content-value">${escapeHtml(formatContentPreview(record.content))}</span></p>
+          <div class="record-footer">
+            ${editingId === record.id ? renderRemarkEditor(record) : renderRemarkDisplay(record)}
+            <div class="toolbar record-toolbar">
+              ${editingId === record.id
+                ? `<button class="primary" type="button" data-action="save" data-id="${record.id}">儲存狀態</button>
+                   <button class="ghost" type="button" data-action="cancel" data-id="${record.id}">取消</button>`
+                : `<button class="warning" type="button" data-action="edit" data-id="${record.id}">編輯</button>
+                   <button class="danger" type="button" data-action="delete" data-id="${record.id}">刪除</button>`}
+            </div>
+          </div>
+        </article>`).join('');
+      renderPagination(filtered.length);
+    }
+
+    async function fetchJson(url, options = {}) {
+      const response = await fetch(url, options);
+      if (handleUnauthorized(response)) return { unauthorized: true };
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || '操作失敗');
+      return data;
+    }
+
+    async function loadCurrentUser() {
+      const data = await fetchJson('/api/me');
+      if (data.unauthorized) return false;
+      currentUser = data.user;
+      currentAdminLabel.textContent = `目前登入：${currentUser.username}（${roleLabel(currentUser.role)}）`;
+      accountPageLink.hidden = !(currentUser.role === 'admin' || currentUser.username === 'admin');
+      return true;
+    }
+
+    async function loadRecords() {
+      const data = await fetchJson(API_BASE);
+      if (data.unauthorized) return;
+      records = data.records || [];
+      renderRecords();
+    }
+
+    async function saveStatus(id) {
+      const select = document.querySelector(`select[data-inline-status="${id}"]`);
+      const remark = document.querySelector(`textarea[data-inline-remark="${id}"]`);
+      if (!select || !remark) {
+        setMessage('找不到可更新的維修狀態或備註欄位。', 'error');
+        return;
+      }
+      try {
+        const data = await fetchJson(`${API_BASE}/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: select.value, remark: remark.value.trim() })
+        });
+        if (data.unauthorized) return;
+        editingId = null;
+        setMessage(data.message || '維修狀態已更新。', 'success');
+        await loadRecords();
+      } catch (error) {
+        setMessage(error.message, 'error');
+      }
+    }
+
+    recordList.addEventListener('click', async (event) => {
+      const target = event.target.closest('button[data-action]');
+      if (!target) return;
+      const id = Number(target.dataset.id);
+      const action = target.dataset.action;
+      const record = records.find(item => item.id === id);
+      if (!record) {
+        setMessage('找不到指定紀錄。', 'error');
+        return;
+      }
+      if (action === 'edit') {
+        editingId = id;
+        renderRecords();
+        return;
+      }
+      if (action === 'cancel') {
+        editingId = null;
+        renderRecords();
+        return;
+      }
+      if (action === 'save') {
+        await saveStatus(id);
+        return;
+      }
+      if (action === 'delete') {
+        if (!window.confirm('確定要刪除這筆紀錄嗎？')) return;
+        try {
+          const data = await fetchJson(`${API_BASE}/${id}`, { method: 'DELETE' });
+          if (data.unauthorized) return;
+          if (editingId === id) editingId = null;
+          setMessage(data.message || '修繕紀錄已刪除。', 'success');
+          await loadRecords();
+        } catch (error) {
+          setMessage(error.message, 'error');
+        }
+      }
+    });
+
+    function handlePaginationClick(event) {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (target.id === 'prevPageButton' && currentPage > 1) {
+        currentPage -= 1;
+        renderRecords();
+      }
+      if (target.id === 'nextPageButton') {
+        currentPage += 1;
+        renderRecords();
+      }
+    }
+
+    paginationControlsTop.addEventListener('click', handlePaginationClick);
+    paginationControlsBottom.addEventListener('click', handlePaginationClick);
+
+    searchInput.addEventListener('input', () => {
+      currentPage = 1;
+      renderRecords();
+    });
+    exportButton.addEventListener('click', () => {
+      window.location.href = EXPORT_URL;
+    });
+    logoutButton.addEventListener('click', async () => {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/admin';
+    });
+
+    async function init() {
+      try {
+        const ok = await loadCurrentUser();
+        if (!ok) return;
+        await loadRecords();
+      } catch (error) {
+        setMessage(error.message, 'error');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

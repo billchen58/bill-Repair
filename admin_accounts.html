@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>帳號密碼管理｜泰博科技 修繕管理後台系統</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --primary: #2563eb;
+      --primary-deep: #0f766e;
+      --surface: rgba(255,255,255,0.96);
+      --line: #d9e5f4;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #0f766e;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft JhengHei", "PingFang TC", Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, #edf4ff 0%, #f8fbff 40%, #f0fdf4 100%);
+    }
+    .container { min-height: 100vh; }
+    .shell { width: 100%; min-height: 100vh; background: rgba(255,255,255,0.96); }
+    .hero {
+      padding: 28px 36px 22px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-deep));
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(2rem, 3vw, 2.7rem); }
+    .hero p { margin: 0; line-height: 1.65; opacity: .95; max-width: 760px; }
+    .hero-meta { display: grid; gap: 8px; text-align: right; font-size: .95rem; justify-items: end; }
+    .panel { padding: 28px 32px 32px; }
+    h2 { margin: 0 0 18px; font-size: 1.25rem; }
+    .hint { margin: -6px 0 18px; color: var(--muted); font-size: .94rem; line-height: 1.6; }
+    .grid { display: grid; gap: 16px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { display: block; margin-bottom: 8px; font-weight: 700; color: #334155; }
+    input, select {
+      width: 100%; border-radius: 14px; border: 1px solid #cbd5e1; padding: 14px 15px; font-size: 1rem;
+      font-family: inherit; color: var(--text); background: #fff;
+      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37,99,235,.12); transform: translateY(-1px); }
+    .toolbar, .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    button, .link-button {
+      border: none; cursor: pointer; border-radius: 999px; padding: 12px 20px; font-size: .98rem; font-weight: 800;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    button[hidden], .link-button[hidden] { display: none !important; }
+    button:hover, .link-button:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(15,23,42,.12); }
+    .primary { background: linear-gradient(135deg, var(--primary), var(--primary-deep)); color: #fff; }
+    .secondary { background: #e2e8f0; color: #1e293b; }
+    .ghost { background: #fff; border: 1px solid var(--line); color: #0f172a; }
+    .danger { background: #fee2e2; color: #991b1b; }
+    .warning { background: #ffedd5; color: #9a3412; }
+    .status-text { min-height: 24px; font-weight: 700; font-size: .95rem; }
+    .record-meta { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: .92rem; }
+    .card-box {
+      background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-top: 16px;
+    }
+    .item-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .item-name { font-size: 1.06rem; font-weight: 800; }
+    .pill {
+      display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+      padding: 6px 12px; font-size: .84rem; font-weight: 800; white-space: nowrap;
+    }
+    .role-admin { background: #dbeafe; color: #1d4ed8; }
+    .role-manager { background: #ecfccb; color: #3f6212; }
+    .empty {
+      border: 1px dashed #bfd2e7; border-radius: 18px; padding: 34px 20px; background: rgba(255,255,255,.85);
+      text-align: center; color: var(--muted); line-height: 1.7; margin-top: 16px;
+    }
+    .divider { height: 1px; background: var(--line); margin: 24px 0; }
+    @media (max-width: 760px) {
+      .hero, .panel { padding-left: 20px; padding-right: 20px; }
+      .field-row { grid-template-columns: 1fr; }
+      .hero-meta { text-align: left; justify-items: start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="shell">
+      <header class="hero">
+        <div>
+          <h1>帳號密碼管理</h1>
+          <p>此頁獨立管理帳號與角色，僅限 admin 使用。</p>
+        </div>
+        <div class="hero-meta">
+          <span id="currentAdminLabel">目前登入：讀取中</span>
+          <div class="toolbar">
+            <a href="/admin" class="link-button ghost">返回後台首頁</a>
+            <a href="/" class="link-button ghost">前往登錄前台</a>
+            <button id="logoutButton" class="danger" type="button">登出</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="panel">
+        <section>
+          <h2>帳號密碼管理</h2>
+          <p class="hint">只有 admin 可新增、修改帳號，並可設定角色與解除鎖定。輸入已有帳號可直接更新密碼。</p>
+          <form id="accountForm" class="grid" autocomplete="off">
+            <input id="accountId" type="hidden">
+            <div class="field-row">
+              <div>
+                <label for="accountUsername">管理帳號</label>
+                <input id="accountUsername" name="accountUsername" type="text" maxlength="30" placeholder="請輸入管理帳號" required autocomplete="off" autocapitalize="off" spellcheck="false">
+              </div>
+              <div>
+                <label for="accountRole">角色</label>
+                <select id="accountRole" required>
+                  <option value="manager">一般使用者</option>
+                  <option value="admin">管理者</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="accountPassword">管理密碼</label>
+              <input id="accountPassword" name="accountPassword" type="password" maxlength="50" placeholder="新增帳號必填；已有帳號可直接更新密碼" autocomplete="new-password" spellcheck="false">
+            </div>
+            <div class="actions">
+              <button id="accountSubmitButton" class="primary" type="submit">新增帳號</button>
+              <button id="accountDeleteButton" class="danger" type="button" hidden>刪除帳號</button>
+              <button id="cancelAccountEditButton" class="ghost" type="button" hidden>取消編輯</button>
+            </div>
+            <div id="accountMessage" class="status-text" aria-live="polite"></div>
+          </form>
+        </section>
+
+        <div class="divider"></div>
+        <section>
+          <h2>帳號密碼列表</h2>
+          <p class="hint">密碼採加密雜湊儲存，無法還原顯示；可按「編輯」重新設定密碼。</p>
+          <div id="adminUserList" class="grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const currentAdminLabel = document.getElementById('currentAdminLabel');
+    const logoutButton = document.getElementById('logoutButton');
+    const accountForm = document.getElementById('accountForm');
+    const accountIdInput = document.getElementById('accountId');
+    const accountUsernameInput = document.getElementById('accountUsername');
+    const accountRoleInput = document.getElementById('accountRole');
+    const accountPasswordInput = document.getElementById('accountPassword');
+    const accountSubmitButton = document.getElementById('accountSubmitButton');
+    const accountDeleteButton = document.getElementById('accountDeleteButton');
+    const cancelAccountEditButton = document.getElementById('cancelAccountEditButton');
+    const accountMessage = document.getElementById('accountMessage');
+    const adminUserList = document.getElementById('adminUserList');
+
+    const ACCOUNT_API = `${window.location.origin}/api/admin-users`;
+    let adminUsers = [];
+    let currentUser = null;
+
+    function roleLabel(role) {
+      return role === 'admin' ? '管理者' : '一般使用者';
+    }
+
+    function setMessage(element, message, tone = 'success') {
+      const colors = { success: '#0f766e', error: '#dc2626', info: '#475569' };
+      element.textContent = message;
+      element.style.color = colors[tone] || colors.info;
+    }
+
+    function handleUnauthorized(response) {
+      if (response.status === 401) {
+        window.location.href = '/admin';
+        return true;
+      }
+      if (response.status === 403) {
+        window.location.href = '/admin';
+        return true;
+      }
+      return false;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateTime(value) {
+      if (!value) return '-';
+      const date = new Date(value);
+      return new Intl.DateTimeFormat('zh-TW', {
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+      }).format(date);
+    }
+
+    async function fetchJson(url, options = {}) {
+      const response = await fetch(url, options);
+      if (handleUnauthorized(response)) return { unauthorized: true };
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || '操作失敗');
+      return data;
+    }
+
+    function renderAdminUsers() {
+      if (!adminUsers.length) {
+        adminUserList.innerHTML = '<div class="empty">目前沒有帳號資料。</div>';
+        return;
+      }
+      adminUserList.innerHTML = adminUsers.map(user => `
+        <div class="card-box item-row">
+          <div>
+            <div class="item-name">${escapeHtml(user.username)}</div>
+            <div class="record-meta">
+              <span class="pill ${user.role === 'admin' ? 'role-admin' : 'role-manager'}">${roleLabel(user.role)}</span>
+              <span>密碼：••••••••（已設定）</span>
+              <span>建立時間：${escapeHtml(formatDateTime(user.createdAt))}</span>
+            </div>
+          </div>
+          <button class="ghost" type="button" data-action="edit-account" data-id="${user.id}">編輯</button>
+        </div>
+      `).join('');
+    }
+
+    async function loadCurrentUser() {
+      const data = await fetchJson('/api/me');
+      if (data.unauthorized) return false;
+      currentUser = data.user;
+      currentAdminLabel.textContent = `目前登入：${currentUser.username}（${roleLabel(currentUser.role)}）`;
+      if (currentUser.role !== 'admin' && currentUser.username !== 'admin') {
+        window.location.href = '/admin';
+        return false;
+      }
+      return true;
+    }
+
+    async function loadAdminUsers() {
+      const data = await fetchJson(ACCOUNT_API);
+      if (data.unauthorized) return;
+      adminUsers = data.users || [];
+      renderAdminUsers();
+    }
+
+    function getExistingAccount() {
+      const username = accountUsernameInput.value.trim();
+      return adminUsers.find(user => user.username === username) || null;
+    }
+
+    function updateAccountActionButtons() {
+      const existingUser = accountIdInput.value ? adminUsers.find(user => String(user.id) === String(accountIdInput.value)) : getExistingAccount();
+      accountSubmitButton.textContent = existingUser || accountIdInput.value ? '更新密碼' : '新增帳號';
+      accountDeleteButton.hidden = !(existingUser || accountIdInput.value);
+    }
+
+    function resetAccountForm(message = '') {
+      accountForm.reset();
+      accountIdInput.value = '';
+      accountRoleInput.value = 'manager';
+      accountSubmitButton.textContent = '新增帳號';
+      cancelAccountEditButton.hidden = true;
+      if (message) setMessage(accountMessage, message, 'info');
+      updateAccountActionButtons();
+      window.setTimeout(() => accountUsernameInput.focus(), 0);
+    }
+
+    function fillAccountForm(user) {
+      accountIdInput.value = user.id;
+      accountUsernameInput.value = user.username;
+      accountRoleInput.value = user.role;
+      accountPasswordInput.value = '';
+      accountSubmitButton.textContent = '更新密碼';
+      cancelAccountEditButton.hidden = false;
+      updateAccountActionButtons();
+    }
+
+    adminUserList.addEventListener('click', event => {
+      const target = event.target.closest('button[data-action="edit-account"]');
+      if (!target) return;
+      const user = adminUsers.find(item => String(item.id) === String(target.dataset.id));
+      if (!user) return;
+      fillAccountForm(user);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    accountUsernameInput.addEventListener('input', updateAccountActionButtons);
+
+    accountForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = {
+        username: accountUsernameInput.value.trim(),
+        role: accountRoleInput.value,
+        password: accountPasswordInput.value
+      };
+      if (!payload.username) {
+        setMessage(accountMessage, '請輸入管理帳號。', 'error');
+        return;
+      }
+      const existingUser = getExistingAccount();
+      const targetUserId = accountIdInput.value || (existingUser ? existingUser.id : '');
+      if (!targetUserId && !payload.password) {
+        setMessage(accountMessage, '新增帳號時請輸入密碼。', 'error');
+        return;
+      }
+      try {
+        const url = targetUserId ? `${ACCOUNT_API}/${targetUserId}` : ACCOUNT_API;
+        const method = targetUserId ? 'PUT' : 'POST';
+        const data = await fetchJson(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (data.unauthorized) return;
+        setMessage(accountMessage, data.message || '帳號資料已儲存。', 'success');
+        await loadAdminUsers();
+        resetAccountForm();
+      } catch (error) {
+        setMessage(accountMessage, error.message, 'error');
+      }
+    });
+
+    accountDeleteButton.addEventListener('click', async () => {
+      const existingUser = getExistingAccount();
+      const targetUserId = accountIdInput.value || (existingUser ? existingUser.id : '');
+      if (!targetUserId) {
+        setMessage(accountMessage, '請先輸入要刪除的既有帳號。', 'error');
+        return;
+      }
+      if (!window.confirm('確定要刪除這個帳號嗎？')) return;
+      try {
+        const data = await fetchJson(`${ACCOUNT_API}/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: targetUserId })
+        });
+        if (data.unauthorized) return;
+        setMessage(accountMessage, data.message || '帳號已刪除。', 'success');
+        await loadAdminUsers();
+        resetAccountForm();
+      } catch (error) {
+        setMessage(accountMessage, error.message, 'error');
+      }
+    });
+
+    cancelAccountEditButton.addEventListener('click', () => resetAccountForm(''));
+
+    logoutButton.addEventListener('click', async () => {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/admin';
+    });
+
+    async function init() {
+      const ok = await loadCurrentUser();
+      if (!ok) return;
+      await loadAdminUsers();
+      resetAccountForm();
+      updateAccountActionButtons();
+      window.setTimeout(() => accountUsernameInput.focus(), 0);
+    }
+
+    init();
+  </script>
+</body>
+</html>
